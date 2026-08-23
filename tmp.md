@@ -1,3 +1,32 @@
 LINK  →  CONNECT.js  →  NET
              ↓
           TMP‑ROOT
+INPUT:
+
+LINK.HÖHE
+
+NET.BREITE
+
+CONNECT.OPERATOR
+
+PROCESS:
+
+WURZEL = √(LINK × NET)
+
+Vektor = (LINK + NET) / CONNECT
+
+9ter Punkt = WURZEL × Vektor
+
+TMP‑ROOT = 9ter Punkt stabilisiert
+
+OUTPUT:
+
+Pipeline.START
+
+RESPO.SIGNAL
+
+AEON.FOKUS
+
+MOVE.OK
+
+READY.ACTIVE
