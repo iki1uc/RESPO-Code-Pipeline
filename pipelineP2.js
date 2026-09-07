@@ -1,10 +1,10 @@
-// pipelineP1.js
-export const P1 = {
-    id: "P1-melt",
+// pipelineP2.js
+export const P2 = {
+    id: "P2-merge",
     run(core){
         return {
             phase: this.id,
-            action: "Transformation",
+            action: "Zusammenführung",
             input: core,
             timestamp: Date.now()
         };
