@@ -1,46 +1,1060 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<title>MASTER · OS-KERNEL · RESPO · PIPE · KI</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IKI1UC · MASTER‑reFINAL · RESPO‑Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
-<style>
-body{background:#000;color:#0f0;font-family:monospace;padding:20px;}
-.box{border:1px solid #0f0;padding:20px;margin-bottom:20px;}
-button{background:#111;color:#0f0;border:1px solid #0f0;padding:10px 20px;margin:5px;}
-pre{white-space:pre-wrap;}
-</style>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-primary: #0a0a12;
+      --bg-secondary: #0e141c;
+      --bg-card: #131a24;
+      --border-color: #1e2a3a;
+      --text-primary: #e8edf5;
+      --text-secondary: #9aa8c0;
+      --text-muted: #5a6a7e;
+      --gold: #ffd700;
+      --blue: #4b7cf7;
+      --green: #2ed98c;
+      --red: #f25a6a;
+      --purple: #a78bfa;
+      --cyan: #4dd0e1;
+      --shadow: 0 8px 32px rgba(0,0,0,0.7);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .container {
+      max-width: 1500px;
+      width: 100%;
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      padding: 24px 28px 32px;
+    }
 
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; margin-bottom: 24px; gap: 12px;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .header-left .logo {
+      width: 44px; height: 44px;
+      background: var(--gold);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #000;
+      box-shadow: 0 0 24px rgba(255,215,0,0.25);
+    }
+    .header-left h1 {
+      font-weight: 700; font-size: 24px; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--gold), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header-left h1 small {
+      font-weight: 400; -webkit-text-fill-color: var(--text-muted);
+      font-size: 14px; margin-left: 6px;
+    }
+
+    .steady-line {
+      display: flex; flex-wrap: wrap;
+      align-items: center;
+      gap: 20px 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 20px;
+      margin-bottom: 24px;
+    }
+    .steady-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .steady-item .value { font-weight: 700; color: var(--text-primary); }
+    .steady-item .value.gold { color: var(--gold); }
+    .steady-item .value.cyan { color: var(--cyan); }
+    .steady-item .value.purple { color: var(--purple); }
+    .badge-mode {
+      background: rgba(255,215,0,0.12);
+      border: 1px solid rgba(255,215,0,0.25);
+      padding: 2px 14px;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .stat-card .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .stat-card .value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .stat-card .value.gold { color: var(--gold); }
+    .stat-card .value.blue { color: var(--blue); }
+    .stat-card .value.purple { color: var(--purple); }
+    .stat-card .value.green { color: var(--green); }
+    .stat-card .value.cyan { color: var(--cyan); }
+
+    .pipeline-flow {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    .pipeline-flow .title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .pipeline-flow .title i { color: var(--gold); }
+    .pipeline-stages {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      min-width: fit-content;
+    }
+    .stage-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 100px;
+      transition: var(--transition);
+      opacity: 0.5;
+      filter: grayscale(0.5);
+    }
+    .stage-node.active { opacity: 1; filter: grayscale(0); }
+    .stage-node.disabled { opacity: 0.2; pointer-events: none; }
+    .node-ring {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-color);
+      color: var(--text-muted);
+      transition: var(--transition);
+      position: relative;
+    }
+    .node-ring .gear { font-size: 28px; transition: transform 0.3s; }
+    .stage-node.running .node-ring .gear {
+      animation: spin-gear 1.6s cubic-bezier(0.4,0,0.2,1) infinite;
+    }
+    @keyframes spin-gear {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .node-ring .status-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      transition: var(--transition);
+    }
+    .stage-node.running .node-ring .status-ring {
+      border-color: var(--gold);
+      border-top-color: transparent;
+      animation: spin-ring 0.9s linear infinite;
+      box-shadow: 0 0 28px rgba(255,215,0,0.3);
+    }
+    @keyframes spin-ring { to { transform: rotate(360deg); } }
+    .stage-node.success .node-ring {
+      border-color: var(--green);
+      background: rgba(46,217,140,0.12);
+      color: var(--green);
+    }
+    .stage-node.running .node-ring {
+      border-color: var(--gold);
+      background: rgba(255,215,0,0.08);
+      color: var(--gold);
+    }
+    .stage-node.failed .node-ring {
+      border-color: var(--red);
+      background: rgba(242,90,106,0.12);
+      color: var(--red);
+    }
+    .node-label {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+    .node-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .stage-connector {
+      flex: 0 0 30px;
+      height: 3px;
+      background: var(--border-color);
+      border-radius: 2px;
+      transition: var(--transition);
+      position: relative;
+      min-width: 12px;
+    }
+    .stage-connector.success { background: var(--green); box-shadow: 0 0 16px rgba(46,217,140,0.3); }
+    .stage-connector.running { background: var(--gold); box-shadow: 0 0 16px rgba(255,215,0,0.3); }
+    .stage-connector.failed { background: var(--red); }
+    .stage-connector::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 8px solid var(--border-color);
+      transition: var(--transition);
+    }
+    .stage-connector.success::after { border-left-color: var(--green); }
+    .stage-connector.running::after { border-left-color: var(--gold); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .panel-head h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-head h3 i { color: var(--gold); }
+
+    .log-list {
+      display: flex; flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .log-list::-webkit-scrollbar { width: 3px; }
+    .log-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    .log-item {
+      display: flex; align-items: flex-start;
+      gap: 8px;
+      padding: 5px 10px;
+      background: var(--bg-secondary);
+      border-radius: 6px;
+      border-left: 3px solid var(--border-color);
+      font-size: 12px;
+    }
+    .log-item .icon { font-size: 13px; flex-shrink: 0; width: 18px; text-align: center; }
+    .log-item .text { color: var(--text-secondary); line-height: 1.3; }
+    .log-item .text strong { color: var(--text-primary); }
+    .log-item .time { font-size: 10px; color: var(--text-muted); flex-shrink: 0; margin-left: auto; }
+    .log-item.success { border-left-color: var(--green); }
+    .log-item.error { border-left-color: var(--red); }
+    .log-item.warning { border-left-color: var(--gold); }
+    .log-item.info { border-left-color: var(--blue); }
+
+    #scanBox {
+      font-size: 11px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .scan-row {
+      display: flex; justify-content: space-between;
+      padding: 4px 0; border-bottom: 1px solid #0e1620;
+      font-size: 11px;
+    }
+    .scan-row .tid { color: var(--cyan); }
+    .scan-row .role { color: var(--text-secondary); }
+    .scan-row .fp { color: var(--text-muted); }
+    .scan-row.mismatch { background: rgba(255,60,60,0.06); }
+    .scan-row.mismatch .fp { color: var(--red); }
+
+    .sync-bar {
+      display: flex; flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      margin-bottom: 16px;
+    }
+    .sync-bar input {
+      flex: 1;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-family: inherit;
+      min-width: 120px;
+    }
+    .sync-bar input::placeholder { color: var(--text-muted); }
+    .sync-bar button {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .sync-bar button:hover { border-color: var(--gold); color: #fff; }
+    .sync-bar button.sync { border-color: rgba(179,136,255,0.2); color: var(--purple); }
+    .sync-bar button.sync:hover { background: rgba(179,136,255,0.1); }
+
+    .trigger-area {
+      display: flex; flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .btn-primary {
+      background: var(--gold);
+      border: none;
+      color: #000;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 30px;
+      border-radius: 100px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 24px rgba(255,215,0,0.25);
+      font-family: inherit;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 36px rgba(255,215,0,0.4); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: #fff; }
+
+    @media (max-width: 600px) {
+      .container { padding: 14px; }
+      .header-left h1 { font-size: 18px; }
+      .stage-node { min-width: 70px; }
+      .node-ring { width: 48px; height: 48px; font-size: 18px; }
+      .node-ring .gear { font-size: 20px; }
+      .steady-line { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
 </head>
-
 <body>
 
-<h2>MASTER · OS-KERNEL · RESPO · PIPE · KI</h2>
+<div class="container">
 
-<div class="box">
-    <h3>Schalter</h3>
+  <header class="header">
+    <div class="header-left">
+      <div class="logo"><i class="fas fa-cogs"></i></div>
+      <h1>IKI1UC · MASTER‑reFINAL <small>RESPO‑Pipeline · Φ∞(REAL)</small></h1>
+    </div>
+  </header>
 
-    <button onclick="master_switch()">MASTER aktivieren</button>
-    <button onclick="mentor_switch()">MENTOR · KI-Training</button>
-    <button onclick="xarg_switch()">XARG · ARG / SLIDE / WETT</button>
-    <button onclick="monitor_switch()">MONITOR · OS-Panel</button>
+  <!-- STEADY-LINE -->
+  <div class="steady-line">
+    <div class="steady-item">
+      <i class="fas fa-bullseye" style="color:var(--gold);"></i>
+      Fixpunkt: <span class="value gold" id="fixDisplay">0.763</span>
+    </div>
+    <div class="steady-item">
+      <i class="fas fa-wave-square" style="color:var(--cyan);"></i>
+      Orbit‑Modus: <span class="badge-mode" id="modeDisplay">OCTA</span>
+    </div>
+    <div class="steady-item">
+      <i class="fas fa-rotate" style="color:var(--purple);"></i>
+      STATE: <span class="value purple" id="stateDisplay">STABIL</span>
+    </div>
+    <div class="steady-item">
+      <i class="fas fa-clock" style="color:var(--text-muted);"></i>
+      <span id="timestamp">—</span>
+    </div>
+    <div class="steady-item" style="margin-left:auto;">
+      <span id="roleDisplay" style="font-size:11px;color:var(--text-muted);">👑 FOLLOWER</span>
+    </div>
+  </div>
 
-    <button onclick="p4_switch()">P4 · start</button>
-    <button onclick="p0_switch()">P0 · wake</button>
-    <button onclick="p1_switch()">P1 · melt</button>
-    <button onclick="p2_switch()">P2 · merge</button>
-    <button onclick="pe_switch()">Pe · finalize</button>
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="label">Φ∞(REAL)</div><div class="value gold" id="metricPhi">–</div></div>
+    <div class="stat-card"><div class="label">🌀 Phase</div><div class="value blue" id="metricPhase">–</div></div>
+    <div class="stat-card"><div class="label">📦 RESPO</div><div class="value purple" id="metricRespo">–</div></div>
+    <div class="stat-card"><div class="label">✅ Fertig</div><div class="value green" id="successCount">0</div></div>
+    <div class="stat-card"><div class="label">🔄 Sync‑Count</div><div class="value cyan" id="syncCount">0</div></div>
+    <div class="stat-card"><div class="label">📡 Code‑Status</div><div class="value" id="codeStatus" style="color:var(--green);font-size:14px;">✅ synchron</div></div>
+  </div>
 
-    <button onclick="kernel_switch()">OS-KERNEL</button>
+  <!-- PIPELINE FLOW -->
+  <div class="pipeline-flow">
+    <div class="title"><i class="fas fa-arrow-right"></i> RESPO‑Pipeline · 4 → 0 → 1 → 2 → 4 → Φ∞(REAL)</div>
+    <div class="pipeline-stages" id="pipelineStages"></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h3><i class="fas fa-terminal"></i> Fusions‑Logs</h3>
+        <span style="font-size:10px;color:var(--text-muted);">Speed: <span id="speedDisplay">1.0×</span></span>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3><i class="fas fa-users"></i> Rollen‑Scanner</h3>
+        <span style="font-size:10px;color:var(--text-muted);" id="tabCount">1 Tab</span>
+      </div>
+      <div id="scanBox">
+        <div class="scan-row"><span class="tid">—</span><span class="role">—</span><span class="fp">—</span></div>
+      </div>
+      <div id="mismatchLog" style="font-size:10px;color:var(--red);max-height:40px;overflow:auto;margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- SYNC-BAR -->
+  <div class="sync-bar">
+    <i class="fas fa-broadcast" style="color:var(--purple);"></i>
+    <input type="text" id="syncInput" placeholder="Nachricht an alle Module …" value="sync:refinal">
+    <button class="sync" id="btnSync">🔄 SYNC</button>
+    <button id="btnBroadcast">📢 BC</button>
+    <button id="btnReset">⟲ Reset</button>
+  </div>
+
+  <!-- TRIGGER -->
+  <div class="trigger-area">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-secondary" id="btnP4">P4 · start</button>
+      <button class="btn-secondary" id="btnP0">P0 · wake</button>
+      <button class="btn-secondary" id="btnP1">P1 · melt</button>
+      <button class="btn-secondary" id="btnP2">P2 · merge</button>
+      <button class="btn-secondary" id="btnPe">Pe · finalize</button>
+    </div>
+    <button class="btn-primary" id="btnTrigger"><i class="fas fa-play"></i> Pipeline Φ∞(REAL)</button>
+  </div>
+
 </div>
 
-<div class="box">
-    <h3>Runtime</h3>
-    <pre id="out">Bereit…</pre>
-</div>
+<script type="importmap">
+{
+  "imports": {
+    "./81cache.js": "./81cache.js",
+    "./NC_CORE.js": "./NC_CORE.js",
+    "./81.room": "./81.room",
+    "./81geo.js": "./81geo.js",
+    "./9.js": "./9.js",
+    "./243.js": "./243.js",
+    "./respo100.js": "./respo100.js",
+    "./respo360.js": "./respo360.js",
+    "./respoDashboard.js": "./respoDashboard.js",
+    "./pipelineP4.js": "./pipelineP4.js",
+    "./pipelineP0.js": "./pipelineP0.js",
+    "./pipelineP1.js": "./pipelineP1.js",
+    "./pipelineP2.js": "./pipelineP2.js",
+    "./pipelinePe.js": "./pipelinePe.js"
+  }
+}
+</script>
 
 <script type="module">
+"use strict";
+/* ================================================================
+   IKI1UC · MASTER‑reFINAL · RESPO‑Pipeline
+   Importiert alle echten Module aus deinem Repository.
+   ================================================================ */
 
-// --- RUNTIME OUTPUT ---
-function out(msg){
-    document
+  // ─── IMPORTS ────────────────────────────────────────────────────
+  import { A81CACHE } from "./81cache.js";
+  import { NC_CORE } from "./NC_CORE.js";
+  import { C81 } from "./81.room";
+  import { GEO } from "./81geo.js";
+  import { Operator9 } from "./9.js";
+  import { run243 } from "./243.js";
+  import { buildRespo100 } from "./respo100.js";
+  import { buildRespo360 } from "./respo360.js";
+  import { buildDashboard } from "./respoDashboard.js";
+  import { P4 } from "./pipelineP4.js";
+  import { P0 } from "./pipelineP0.js";
+  import { P1 } from "./pipelineP1.js";
+  import { P2 } from "./pipelineP2.js";
+  import { Pe } from "./pipelinePe.js";
+
+  // ─── PIPELINE‑DEFINITION ────────────────────────────────────────
+  const PIPELINE = [
+    { id: 'P4', label: 'P4 · start', icon: 'fa-play', module: P4, desc: 'Initialisierung' },
+    { id: 'P0', label: 'P0 · wake', icon: 'fa-bolt', module: P0, desc: 'Aktivierung' },
+    { id: 'P1', label: 'P1 · melt', icon: 'fa-fire', module: P1, desc: 'Transformation' },
+    { id: 'P2', label: 'P2 · merge', icon: 'fa-code-merge', module: P2, desc: 'Zusammenführung' },
+    { id: 'Pe', label: 'Pe · finalize', icon: 'fa-flag-checkered', module: Pe, desc: 'Abschluss' }
+  ];
+
+  // ─── STATE ──────────────────────────────────────────────────────
+  const state = {
+    isRunning: false,
+    status: PIPELINE.map(() => 'pending'),
+    results: PIPELINE.map(() => null),
+    logs: [],
+    fix: 0.763,
+    modeOrbit: 'OCTA',
+    stateOrbit: 'STABIL',
+    tabId: Math.random().toString(36).slice(2, 6).toUpperCase(),
+    isLeader: false,
+    knownTabs: new Map(),
+    syncCount: 0,
+    coreData: null,
+    phiResult: null
+  };
+
+  // ─── DOM-REFS ──────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  const stagesEl = $('pipelineStages');
+  const logEl = $('logList');
+  const scanBox = $('scanBox');
+  const mismatchLog = $('mismatchLog');
+  const triggerBtn = $('btnTrigger');
+
+  // ─── CODE‑FINGERPRINT ──────────────────────────────────────────
+  function computeFingerprint() {
+    const s = 'master-refinal-v1' + JSON.stringify(PIPELINE.map(p => p.id));
+    let h = 5381;
+    for (let i=0; i<s.length; i++) h = ((h*33) ^ s.charCodeAt(i)) >>> 0;
+    return h.toString(16);
+  }
+  const ownFingerprint = computeFingerprint();
+
+  // ─── LEADER‑ELECTION ────────────────────────────────────────────
+  const LEADER_KEY = 'master-refinal-leader';
+  setInterval(() => {
+    const now = Date.now();
+    const raw = localStorage.getItem(LEADER_KEY);
+    const last = raw ? Number(raw) : 0;
+    if (state.isLeader) {
+      localStorage.setItem(LEADER_KEY, String(now));
+    } else if (now - last > 3000) {
+      localStorage.setItem(LEADER_KEY, String(now));
+      state.isLeader = true;
+      log('👑 Leader übernommen', 'info');
+      updateRoleUI();
+    }
+  }, 1000);
+
+  // ─── BROADCASTCHANNEL ───────────────────────────────────────────
+  let bc = null;
+  try {
+    bc = new BroadcastChannel('master-refinal');
+    bc.onmessage = (e) => {
+      const data = e.data;
+      if (!data) return;
+      if (data.type === 'fix') {
+        state.fix = data.fix;
+        state.modeOrbit = data.mode || getModeFromFix(data.fix);
+        state.stateOrbit = data.state || 'STABIL';
+        updateSteadyLine();
+        updateSpeed();
+      }
+      if (data.type === 'presence') handlePresence(data);
+      if (data.type === 'sync') {
+        $('syncInput').value = data.payload || '';
+        log(`📨 Empfangen: ${data.payload}`, 'info');
+        state.syncCount++;
+        $('syncCount').textContent = state.syncCount;
+      }
+    };
+  } catch (_) {}
+
+  function broadcast(msg) { if(bc) try{bc.postMessage(msg);}catch(_){} }
+
+  // ─── FIX → MODE ──────────────────────────────────────────────────
+  function getModeFromFix(fix) {
+    if (fix < 0.33) return 'IQQ';
+    if (fix < 0.66) return 'NC';
+    if (fix < 0.88) return 'OCTA';
+    return 'A81';
+  }
+
+  // ─── CORE‑SCAN (aus deinem MONITOR) ────────────────────────────
+  function coreScan() {
+    try {
+      const r100 = buildRespo100();
+      const r360 = buildRespo360();
+      const dash = buildDashboard(r100, r360);
+      const c81 = C81.init();
+      const geo = GEO.analyze(c81);
+      const op9 = Operator9.init();
+      const pq243 = run243();
+      const nc = NC_CORE.init(c81, r360, pq243, A81CACHE.read(), op9, geo);
+      const core = {
+        respo100: r100,
+        respo360: r360,
+        dashboard: dash,
+        c81,
+        geo,
+        operator9: op9,
+        pq243,
+        nc,
+        cache: A81CACHE.read(),
+        timestamp: Date.now(),
+        fix: state.fix,
+        mode: state.modeOrbit
+      };
+      A81CACHE.write(core);
+      state.coreData = core;
+      return core;
+    } catch (err) {
+      log(`⚠️ coreScan Fehler: ${err.message}`, 'error');
+      return { error: err.message, fallback: true, fix: state.fix };
+    }
+  }
+
+  // ─── GHOST‑SIM ──────────────────────────────────────────────────
+  function ghostSim() {
+    state.fix += (Math.random() - 0.48) * 0.015;
+    state.fix = Math.min(0.95, Math.max(0.15, state.fix));
+    state.modeOrbit = getModeFromFix(state.fix);
+    state.stateOrbit = state.fix > 0.7 ? 'STABIL' : state.fix > 0.4 ? 'MODERAT' : 'LOW';
+    updateSteadyLine();
+    updateSpeed();
+    broadcast({ type: 'fix', fix: state.fix, mode: state.modeOrbit, state: state.stateOrbit });
+    // Stats aktualisieren
+    const core = coreScan();
+    if (core && !core.error) {
+      $('metricPhi').textContent = core.nc?.phi?.toFixed(3) ?? '?';
+      $('metricPhase').textContent = core.nc?.phase ?? '?';
+      $('metricRespo').textContent = core.respo360?.count ?? core.respo100?.count ?? '?';
+    }
+  }
+  setInterval(ghostSim, 4000);
+  setTimeout(ghostSim, 300);
+
+  // ─── UPDATE FUNCTIONS ───────────────────────────────────────────
+  function updateSteadyLine() {
+    $('fixDisplay').textContent = state.fix.toFixed(3);
+    $('modeDisplay').textContent = state.modeOrbit;
+    $('stateDisplay').textContent = state.stateOrbit;
+  }
+
+  function updateSpeed() {
+    const speed = (0.5 + state.fix * 1.5).toFixed(1);
+    $('speedDisplay').textContent = speed + '×';
+  }
+
+  function updateRoleUI() {
+    const el = $('roleDisplay');
+    el.textContent = state.isLeader ? '👑 LEADER' : '👤 FOLLOWER';
+  }
+
+  // ─── PRESENCE / SCANNER ─────────────────────────────────────────
+  function broadcastPresence() {
+    broadcast({
+      type: 'presence',
+      tabId: state.tabId,
+      role: state.isLeader ? 'LEADER' : 'FOLLOWER',
+      fp: ownFingerprint,
+      ts: Date.now()
+    });
+  }
+  setInterval(broadcastPresence, 2500);
+
+  function handlePresence(data) {
+    const prev = state.knownTabs.get(data.tabId);
+    const mismatch = data.fp !== ownFingerprint;
+    if ((!prev || !prev.mismatch) && mismatch) {
+      mismatchLog.innerHTML += `<div>⚠️ Code‑Mismatch → Tab ${data.tabId}</div>`;
+      mismatchLog.scrollTop = mismatchLog.scrollHeight;
+      log(`⚠️ Code‑Mismatch → Tab ${data.tabId}`, 'warning');
+      $('codeStatus').textContent = '⚠️ Mismatch';
+      $('codeStatus').style.color = 'var(--red)';
+    }
+    if (prev && prev.role !== data.role) {
+      log(`🔍 Rollenwechsel → ${data.tabId}: ${prev.role} → ${data.role}`, 'info');
+    }
+    state.knownTabs.set(data.tabId, {
+      role: data.role,
+      fp: data.fp,
+      lastSeen: Date.now(),
+      mismatch
+    });
+    renderScanner();
+  }
+
+  function renderScanner() {
+    const now = Date.now();
+    for (const [id, info] of state.knownTabs) {
+      if (now - info.lastSeen > 5000) state.knownTabs.delete(id);
+    }
+    let html = '';
+    html += `<div class="scan-row"><span class="tid">${state.tabId} (ich)</span><span class="role">${state.isLeader ? 'LEADER' : 'FOLLOWER'}</span><span class="fp">FP ${ownFingerprint}</span></div>`;
+    for (const [id, info] of state.knownTabs) {
+      const cls = info.mismatch ? ' scan-row mismatch' : '';
+      html += `<div class="scan-row${cls}"><span class="tid">${id}</span><span class="role">${info.role}</span><span class="fp">FP ${info.fp}${info.mismatch ? ' ⚠️' : ''}</span></div>`;
+    }
+    scanBox.innerHTML = html;
+    $('tabCount').textContent = (state.knownTabs.size + 1) + ' Tabs';
+    const hasMismatch = Array.from(state.knownTabs.values()).some(v => v.mismatch);
+    if (!hasMismatch && state.knownTabs.size > 0) {
+      $('codeStatus').textContent = '✅ synchron';
+      $('codeStatus').style.color = 'var(--green)';
+    } else if (hasMismatch) {
+      $('codeStatus').textContent = '⚠️ Mismatch';
+      $('codeStatus').style.color = 'var(--red)';
+    }
+  }
+  setInterval(renderScanner, 3000);
+
+  // ─── PIPELINE AUSFÜHREN ─────────────────────────────────────────
+  async function runPipeline() {
+    if (state.isRunning) return;
+    state.isRunning = true;
+    triggerBtn.disabled = true;
+    triggerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Φ∞(REAL) läuft …';
+
+    state.status = PIPELINE.map(() => 'pending');
+    state.results = PIPELINE.map(() => null);
+    state.logs = [];
+
+    const core = coreScan();
+    state.logs.push({
+      icon: '⚡',
+      text: `<strong>Φ∞(REAL)</strong> · Start · Fix ${state.fix.toFixed(3)} · ${state.modeOrbit}`,
+      time: getTime(),
+      type: 'info'
+    });
+    renderStages();
+    renderLogs();
+    updateTimestamp();
+
+    let currentCore = core;
+
+    for (let i = 0; i < PIPELINE.length; i++) {
+      const mod = PIPELINE[i];
+      state.status[i] = 'running';
+      renderStages();
+      state.logs.push({
+        icon: '⚙️',
+        text: `<strong>${mod.label}</strong> · ${mod.desc} …`,
+        time: getTime(),
+        type: 'warning'
+      });
+      renderLogs();
+
+      try {
+        const result = mod.module.run(currentCore);
+        state.results[i] = result;
+        state.status[i] = 'success';
+        // Nächster Schritt: core aus Ergebnis extrahieren
+        if (result && result.output) {
+          currentCore = result.output;
+        } else if (result && result.core) {
+          currentCore = result.core;
+        } else if (result && result.input) {
+          currentCore = result.input;
+        } else {
+          currentCore = { ...currentCore, phase: mod.id, result };
+        }
+        const str = typeof result === 'object' ? JSON.stringify(result).slice(0, 60) : String(result);
+        state.logs.push({
+          icon: '✅',
+          text: `<strong>${mod.label}</strong> · → ${str}`,
+          time: getTime(),
+          type: 'success'
+        });
+      } catch (err) {
+        state.status[i] = 'failed';
+        state.logs.push({
+          icon: '❌',
+          text: `<strong>${mod.label}</strong> · Fehler: ${err.message || err}`,
+          time: getTime(),
+          type: 'error'
+        });
+      }
+      renderStages();
+      renderLogs();
+      updateTimestamp();
+      await new Promise(r => setTimeout(r, 500 + state.fix * 200));
+    }
+
+    // Φ∞(REAL) – das Endergebnis
+    state.phiResult = {
+      phase: 'Φ∞(REAL)',
+      core: currentCore,
+      fix: state.fix,
+      mode: state.modeOrbit,
+      timestamp: Date.now()
+    };
+    state.logs.push({
+      icon: '🏁',
+      text: `<strong>Φ∞(REAL)</strong> · abgeschlossen · Fix ${state.fix.toFixed(3)}`,
+      time: getTime(),
+      type: 'success'
+    });
+    renderLogs();
+
+    // Stats aktualisieren
+    if (currentCore && !currentCore.error) {
+      $('metricPhi').textContent = currentCore.nc?.phi?.toFixed(3) ?? state.fix.toFixed(3);
+      $('metricPhase').textContent = currentCore.nc?.phase ?? state.modeOrbit;
+      $('metricRespo').textContent = currentCore.respo360?.count ?? currentCore.respo100?.count ?? '✓';
+    }
+
+    state.isRunning = false;
+    triggerBtn.disabled = false;
+    triggerBtn.innerHTML = '<i class="fas fa-play"></i> Pipeline Φ∞(REAL)';
+    updateTimestamp();
+    $('successCount').textContent = state.status.filter(s => s === 'success').length;
+  }
+
+  // ─── MANUELLER SCHRITT ──────────────────────────────────────────
+  async function manualStep(idx) {
+    if (state.isRunning) return;
+    const mod = PIPELINE[idx];
+    state.status = state.status.map((_, i) => i === idx ? 'running' : 'pending');
+    state.results = state.results.map(() => null);
+    state.logs = [];
+
+    const core = coreScan();
+    state.logs.push({
+      icon: '🔧',
+      text: `<strong>Manuell</strong> · ${mod.label} · ${mod.desc}`,
+      time: getTime(),
+      type: 'info'
+    });
+    renderStages();
+    renderLogs();
+    updateTimestamp();
+
+    try {
+      const result = mod.module.run(core);
+      state.results[idx] = result;
+      state.status[idx] = 'success';
+      const str = typeof result === 'object' ? JSON.stringify(result).slice(0, 60) : String(result);
+      state.logs.push({
+        icon: '✅',
+        text: `<strong>${mod.label}</strong> · → ${str}`,
+        time: getTime(),
+        type: 'success'
+      });
+    } catch (err) {
+      state.status[idx] = 'failed';
+      state.logs.push({
+        icon: '❌',
+        text: `<strong>${mod.label}</strong> · Fehler: ${err.message || err}`,
+        time: getTime(),
+        type: 'error'
+      });
+    }
+    renderStages();
+    renderLogs();
+    updateTimestamp();
+    $('successCount').textContent = state.status.filter(s => s === 'success').length;
+    $('metricPhi').textContent = state.fix.toFixed(3);
+  }
+
+  // ─── RENDER FUNCTIONS ───────────────────────────────────────────
+  function renderStages() {
+    let html = '';
+    state.status.forEach((status, idx) => {
+      const mod = PIPELINE[idx];
+      const cls = status;
+      let iconHtml = `<i class="fas ${mod.icon} gear"></i>`;
+      if (status === 'running') iconHtml = `<i class="fas fa-gear gear"></i>`;
+
+      html += `
+        <div class="stage-node ${cls} active">
+          <div class="node-ring">
+            <span class="status-ring"></span>
+            ${iconHtml}
+          </div>
+          <div class="node-label">${mod.label}</div>
+          <div class="node-sub">${
+            status === 'running' ? '⚙️ läuft …' :
+            status === 'success' ? '✓ fertig' :
+            status === 'failed' ? '✗ fehler' : '⏳ bereit'
+          }</div>
+        </div>
+      `;
+      if (idx < PIPELINE.length - 1) {
+        const nextStatus = state.status[idx + 1];
+        let conn = '';
+        if (status === 'success' && (nextStatus === 'success' || nextStatus === 'running' || nextStatus === 'failed')) conn = 'success';
+        else if (status === 'running') conn = 'running';
+        else if (status === 'failed') conn = 'failed';
+        html += `<div class="stage-connector ${conn}"></div>`;
+      }
+    });
+    stagesEl.innerHTML = html;
+  }
+
+  function renderLogs() {
+    let html = '';
+    state.logs.forEach(log => {
+      html += `<div class="log-item ${log.type}"><span class="icon">${log.icon}</span><span class="text">${log.text}</span><span class="time">${log.time}</span></div>`;
+    });
+    logEl.innerHTML = html;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function getTime() {
+    const now = new Date();
+    return String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+  }
+  function updateTimestamp() { $('timestamp').textContent = getTime(); }
+
+  function log(msg, type='info') {
+    state.logs.push({ icon: type==='warning'?'⚠️':type==='error'?'❌':type==='success'?'✅':'ℹ️', text: msg, time: getTime(), type });
+    renderLogs();
+  }
+
+  // ─── EVENTS ──────────────────────────────────────────────────────
+  triggerBtn.addEventListener('click', runPipeline);
+
+  $('btnReset').addEventListener('click', () => {
+    if (state.isRunning) return;
+    state.status = PIPELINE.map(() => 'pending');
+    state.results = PIPELINE.map(() => null);
+    state.logs = [];
+    state.logs.push({ icon: '🔄', text: 'Pipeline zurückgesetzt', time: getTime(), type: 'info' });
+    renderStages();
+    renderLogs();
+    updateTimestamp();
+    $('successCount').textContent = '0';
+  });
+
+  $('btnSync').addEventListener('click', () => {
+    const msg = $('syncInput').value.trim() || 'sync:refinal';
+    state.syncCount++;
+    $('syncCount').textContent = state.syncCount;
+    broadcast({ type: 'sync', payload: msg, from: state.tabId });
+    log(`⬆ SYNC: ${msg}`, 'info');
+  });
+
+  $('btnBroadcast').addEventListener('click', () => {
+    const msg = $('syncInput').value.trim() || 'broadcast:refinal';
+    state.syncCount++;
+    $('syncCount').textContent = state.syncCount;
+    broadcast({ type: 'sync', payload: msg, from: state.tabId });
+    document.querySelectorAll('iframe').forEach(f => {
+      try { f.contentWindow.postMessage({ type: 'sync', payload: msg }, '*'); } catch(_) {}
+    });
+    log(`📢 BC: ${msg}`, 'info');
+  });
+
+  $('syncInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnSync').click(); });
+
+  $('btnP4').addEventListener('click', () => manualStep(0));
+  $('btnP0').addEventListener('click', () => manualStep(1));
+  $('btnP1').addEventListener('click', () => manualStep(2));
+  $('btnP2').addEventListener('click', () => manualStep(3));
+  $('btnPe').addEventListener('click', () => manualStep(4));
+
+  // ─── TASTATUR ────────────────────────────────────────────────────
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target === $('syncInput')) $('btnSync').click();
+    if (e.key === '1') $('btnP4').click();
+    if (e.key === '2') $('btnP0').click();
+    if (e.key === '3') $('btnP1').click();
+    if (e.key === '4') $('btnP2').click();
+    if (e.key === '5') $('btnPe').click();
+    if (e.key === ' ' && e.target === document.body) {
+      e.preventDefault();
+      triggerBtn.click();
+    }
+  });
+
+  // ─── INIT ────────────────────────────────────────────────────────
+  function init() {
+    const core = coreScan();
+    state.logs.push({ icon: '💡', text: 'MASTER‑reFINAL · RESPO‑Pipeline geladen', time: getTime(), type: 'info' });
+    state.logs.push({ icon: '🔑', text: `Tab ${state.tabId} · FP ${ownFingerprint}`, time: getTime(), type: 'info' });
+    state.logs.push({ icon: '📦', text: `RESPO-100: ${core?.respo100?.count ?? '?'} · RESPO-360: ${core?.respo360?.count ?? '?'}`, time: getTime(), type: 'info' });
+    state.logs.push({ icon: '⌨️', text: '1=P4  2=P0  3=P1  4=P2  5=Pe  Leertaste=Φ∞(REAL)', time: getTime(), type: 'info' });
+    renderStages();
+    renderLogs();
+    updateTimestamp();
+    updateSteadyLine();
+    updateSpeed();
+    updateRoleUI();
+    broadcastPresence();
+    $('codeStatus').textContent = '✅ bereit';
+    $('codeStatus').style.color = 'var(--green)';
+    // Initiale Stats
+    if (core && !core.error) {
+      $('metricPhi').textContent = core.nc?.phi?.toFixed(3) ?? state.fix.toFixed(3);
+      $('metricPhase').textContent = core.nc?.phase ?? state.modeOrbit;
+      $('metricRespo').textContent = core.respo360?.count ?? core.respo100?.count ?? '?';
+    }
+  }
+  init();
+</script>
+
+</body>
+</html>
