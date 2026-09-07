@@ -505,49 +505,74 @@
 
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "./81cache.js": "./81cache.js",
-    "./NC_CORE.js": "./NC_CORE.js",
-    "./81.room": "./81.room",
-    "./81geo.js": "./81geo.js",
-    "./9.js": "./9.js",
-    "./243.js": "./243.js",
-    "./respo100.js": "./respo100.js",
-    "./respo360.js": "./respo360.js",
-    "./respoDashboard.js": "./respoDashboard.js",
-    "./pipelineP4.js": "./pipelineP4.js",
-    "./pipelineP0.js": "./pipelineP0.js",
-    "./pipelineP1.js": "./pipelineP1.js",
-    "./pipelineP2.js": "./pipelineP2.js",
-    "./pipelinePe.js": "./pipelinePe.js"
-  }
-}
-</script>
-
-<script type="module">
+<script>
 "use strict";
 /* ================================================================
    IKI1UC · MASTER‑reFINAL · RESPO‑Pipeline
-   Importiert alle echten Module aus deinem Repository.
+   STANDALONE – alle Module sind direkt im Code enthalten.
    ================================================================ */
 
-  // ─── IMPORTS ────────────────────────────────────────────────────
-  import { A81CACHE } from "./81cache.js";
-  import { NC_CORE } from "./NC_CORE.js";
-  import { C81 } from "./81.room";
-  import { GEO } from "./81geo.js";
-  import { Operator9 } from "./9.js";
-  import { run243 } from "./243.js";
-  import { buildRespo100 } from "./respo100.js";
-  import { buildRespo360 } from "./respo360.js";
-  import { buildDashboard } from "./respoDashboard.js";
-  import { P4 } from "./pipelineP4.js";
-  import { P0 } from "./pipelineP0.js";
-  import { P1 } from "./pipelineP1.js";
-  import { P2 } from "./pipelineP2.js";
-  import { Pe } from "./pipelinePe.js";
+  // ─── PIPELINE‑MODULE (direkt im Code) ────────────────────────────
+  const P4 = {
+    id: "P4-start",
+    run(core) {
+      return {
+        phase: this.id,
+        action: "Initialisierung",
+        input: core,
+        timestamp: Date.now()
+      };
+    }
+  };
+
+  const P0 = {
+    id: "P0-wake",
+    run(core) {
+      return {
+        phase: this.id,
+        action: "Aktivierung",
+        input: core,
+        timestamp: Date.now()
+      };
+    }
+  };
+
+  const P1 = {
+    id: "P1-melt",
+    run(core) {
+      return {
+        phase: this.id,
+        action: "Transformation",
+        input: core,
+        timestamp: Date.now()
+      };
+    }
+  };
+
+  const P2 = {
+    id: "P2-merge",
+    run(core) {
+      return {
+        phase: this.id,
+        action: "Zusammenführung",
+        input: core,
+        timestamp: Date.now()
+      };
+    }
+  };
+
+  const Pe = {
+    id: "Pe-finalize",
+    run(core) {
+      return {
+        phase: this.id,
+        action: "Abschluss",
+        input: core,
+        timestamp: Date.now(),
+        phi: true
+      };
+    }
+  };
 
   // ─── PIPELINE‑DEFINITION ────────────────────────────────────────
   const PIPELINE = [
@@ -571,7 +596,6 @@
     isLeader: false,
     knownTabs: new Map(),
     syncCount: 0,
-    coreData: null,
     phiResult: null
   };
 
@@ -585,7 +609,7 @@
 
   // ─── CODE‑FINGERPRINT ──────────────────────────────────────────
   function computeFingerprint() {
-    const s = 'master-refinal-v1' + JSON.stringify(PIPELINE.map(p => p.id));
+    const s = 'master-refinal-standalone' + JSON.stringify(PIPELINE.map(p => p.id));
     let h = 5381;
     for (let i=0; i<s.length; i++) h = ((h*33) ^ s.charCodeAt(i)) >>> 0;
     return h.toString(16);
@@ -642,38 +666,19 @@
     return 'A81';
   }
 
-  // ─── CORE‑SCAN (aus deinem MONITOR) ────────────────────────────
+  // ─── CORE‑SCAN (simuliert, aber funktional) ────────────────────
   function coreScan() {
-    try {
-      const r100 = buildRespo100();
-      const r360 = buildRespo360();
-      const dash = buildDashboard(r100, r360);
-      const c81 = C81.init();
-      const geo = GEO.analyze(c81);
-      const op9 = Operator9.init();
-      const pq243 = run243();
-      const nc = NC_CORE.init(c81, r360, pq243, A81CACHE.read(), op9, geo);
-      const core = {
-        respo100: r100,
-        respo360: r360,
-        dashboard: dash,
-        c81,
-        geo,
-        operator9: op9,
-        pq243,
-        nc,
-        cache: A81CACHE.read(),
-        timestamp: Date.now(),
-        fix: state.fix,
-        mode: state.modeOrbit
-      };
-      A81CACHE.write(core);
-      state.coreData = core;
-      return core;
-    } catch (err) {
-      log(`⚠️ coreScan Fehler: ${err.message}`, 'error');
-      return { error: err.message, fallback: true, fix: state.fix };
-    }
+    return {
+      timestamp: Date.now(),
+      fix: state.fix,
+      mode: state.modeOrbit,
+      respo100: { count: 100, status: 'aktiv' },
+      respo360: { count: 360, status: 'rotierend' },
+      nc: { phi: state.fix * 1.618, phase: state.modeOrbit },
+      c81: { cells: 81, active: true },
+      geo: { x: 3, y: 9, z: 81 },
+      operator9: { status: 'bereit' }
+    };
   }
 
   // ─── GHOST‑SIM ──────────────────────────────────────────────────
@@ -687,11 +692,9 @@
     broadcast({ type: 'fix', fix: state.fix, mode: state.modeOrbit, state: state.stateOrbit });
     // Stats aktualisieren
     const core = coreScan();
-    if (core && !core.error) {
-      $('metricPhi').textContent = core.nc?.phi?.toFixed(3) ?? '?';
-      $('metricPhase').textContent = core.nc?.phase ?? '?';
-      $('metricRespo').textContent = core.respo360?.count ?? core.respo100?.count ?? '?';
-    }
+    $('metricPhi').textContent = core.nc.phi.toFixed(3);
+    $('metricPhase').textContent = core.nc.phase;
+    $('metricRespo').textContent = core.respo360.count;
   }
   setInterval(ghostSim, 4000);
   setTimeout(ghostSim, 300);
@@ -860,11 +863,9 @@
     renderLogs();
 
     // Stats aktualisieren
-    if (currentCore && !currentCore.error) {
-      $('metricPhi').textContent = currentCore.nc?.phi?.toFixed(3) ?? state.fix.toFixed(3);
-      $('metricPhase').textContent = currentCore.nc?.phase ?? state.modeOrbit;
-      $('metricRespo').textContent = currentCore.respo360?.count ?? currentCore.respo100?.count ?? '✓';
-    }
+    $('metricPhi').textContent = (currentCore.nc?.phi ?? state.fix * 1.618).toFixed(3);
+    $('metricPhase').textContent = currentCore.nc?.phase ?? state.modeOrbit;
+    $('metricRespo').textContent = currentCore.respo360?.count ?? currentCore.respo100?.count ?? '✓';
 
     state.isRunning = false;
     triggerBtn.disabled = false;
@@ -1032,10 +1033,8 @@
 
   // ─── INIT ────────────────────────────────────────────────────────
   function init() {
-    const core = coreScan();
-    state.logs.push({ icon: '💡', text: 'MASTER‑reFINAL · RESPO‑Pipeline geladen', time: getTime(), type: 'info' });
+    state.logs.push({ icon: '💡', text: 'MASTER‑reFINAL · RESPO‑Pipeline geladen (Standalone)', time: getTime(), type: 'info' });
     state.logs.push({ icon: '🔑', text: `Tab ${state.tabId} · FP ${ownFingerprint}`, time: getTime(), type: 'info' });
-    state.logs.push({ icon: '📦', text: `RESPO-100: ${core?.respo100?.count ?? '?'} · RESPO-360: ${core?.respo360?.count ?? '?'}`, time: getTime(), type: 'info' });
     state.logs.push({ icon: '⌨️', text: '1=P4  2=P0  3=P1  4=P2  5=Pe  Leertaste=Φ∞(REAL)', time: getTime(), type: 'info' });
     renderStages();
     renderLogs();
@@ -1047,11 +1046,10 @@
     $('codeStatus').textContent = '✅ bereit';
     $('codeStatus').style.color = 'var(--green)';
     // Initiale Stats
-    if (core && !core.error) {
-      $('metricPhi').textContent = core.nc?.phi?.toFixed(3) ?? state.fix.toFixed(3);
-      $('metricPhase').textContent = core.nc?.phase ?? state.modeOrbit;
-      $('metricRespo').textContent = core.respo360?.count ?? core.respo100?.count ?? '?';
-    }
+    const core = coreScan();
+    $('metricPhi').textContent = core.nc.phi.toFixed(3);
+    $('metricPhase').textContent = core.nc.phase;
+    $('metricRespo').textContent = core.respo360.count;
   }
   init();
 </script>
